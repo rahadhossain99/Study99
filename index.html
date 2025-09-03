@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্টাডি রুটিন ম্যানেজার</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lohit+Bengali&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Tone.js for sounds -->
+    <script src="https://unpkg.com/@tonejs/core"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tone@14.7.58/build/Tone.js"></script>
+    <!-- jsPDF and html2canvas for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            /* Default Theme Colors */
+            --primary-color: #3396D3;
+            --secondary-color: #EBCB90;
+            --background-color: #EEEEEE;
+            --card-background: #FFFFFF;
+            --text-color: #212121;
+            --heading-color: #145B93;
+            --border-color: #D1D5DB;
+            --shadow-color: rgba(51, 150, 211, 0.2);
+            --success-color: #4CAF50;
+            --accent-color: #F44336;
+            --science-color: #0D47A1; /* Dark Blue */
+            --general-color: #4CAF50; /* Green */
+            --time-color: #5C6BC0;
+            --note-color: #6B7280;
+            
+            /* Section-specific colors */
+            --section-today: #F8F9FA;
+            --section-assistant: #E8F8F5;
+            --section-weekly: #F3F9FF;
+            --section-daily: #F8F9FA;
+            --section-print: #E8F8F5;
+        }
+
+        /* Akesh Theme */
+        body.akash-theme {
+            --background-color: #E3F2FD;
+            --card-background: #FFFFFF;
+            --text-color: #1A237E;
+            --heading-color: #1565C0;
+            --border-color: #BBDEFB;
+            --shadow-color: rgba(30, 136, 229, 0.2);
+            --primary-color: #2196F3;
+            --secondary-color: #64B5F6;
+            --science-color: #1E88E5;
+            --general-color: #42A5F5;
+            --time-color: #1976D2;
+            --note-color: #5C6BC0;
+
+            /* Section-specific colors */
+            --section-today: #E3F2FD;
+            --section-assistant: #F3F8FE;
+            --section-weekly: #BBDEFB;
+            --section-daily: #E3F2FD;
+            --section-print: #F3F8FE;
+        }
+
+        /* Shondha Theme */
+        body.shondha-theme {
+            --background-color: #212121;
+            --card-background: #333333;
+            --text-color: #E0E0E0;
+            --heading-color: #FFB74D;
+            --border-color: #424242;
+            --shadow-color: rgba(0,0,0,0.5);
+            --primary-color: #FFB74D;
+            --secondary-color: #FFCC80;
+            --science-color: #90CAF9;
+            --general-color: #A5D6A7;
+            --time-color: #FFB74D;
+            --note-color: #CFD8DC;
+
+            /* Section-specific colors */
+            --section-today: #333333;
+            --section-assistant: #2D3A4B;
+            --section-weekly: #333333;
+            --section-daily: #2D3A4B;
+            --section-print: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-family: 'Poppins', 'Lohit Bengali', sans-serif;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.5s ease;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M25 50C25 63.8071 36.1929 75 50 75C63.8071 75 75 63.8071 75 50C75 36.1929 63.8071 25 50 25C36.1929 25 25 36.1929 25 50Z' fill='%239C92AC' fill-opacity='0.1' /%3E%3C/svg%3E");
+            background-size: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* --- Header --- */
+        header {
+            background-color: var(--card-background);
+            padding: 15px 0;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.5s ease-out;
+            transition: background-color 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+        
+        nav ul li a {
+            color: var(--text-color);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        /* Settings */
+        .settings-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 28px;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            transform: rotate(45deg);
+        }
+
+        /* --- Card --- */
+        .card {
+            background-color: var(--card-background);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px var(--shadow-color);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.5s ease, border-color 0.5s ease;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px var(--shadow-color);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            transition: border-color 0.5s ease;
+        }
+        
+        .card-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--heading-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.5s ease;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Poppins', 'Lohit Bengali', sans-serif;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(51, 150, 211, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2a81b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(51, 150, 211, 0.4);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* --- Table --- */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+        
+        th {
+            background-color: var(--background-color);
+            font-weight: 600;
+            color: var(--heading-color);
+            font-size: 16px;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #fdfdff;
+        }
+
+        body.shondha-theme tr:nth-child(even) {
+            background-color: #374151;
+        }
+
+        tr:hover {
+            background-color: #f0f5ff;
+        }
+
+        body.shondha-theme tr:hover {
+            background-color: #4B5563;
+        }
+        
+        .current-day {
+            background-color: rgba(51, 150, 211, 0.1);
+            border-left: 4px solid var(--primary-color);
+            font-weight: 600;
+        }
+        
+        /* --- Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            color: var(--text-color);
+            padding: 30px;
+            border-radius: 16px;
+            width: 800px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            color: var(--heading-color);
+        }
+        
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: color 0.3s ease;
+        }
+
+        .close:hover {
+            color: var(--accent-color);
+        }
+        
+        /* --- Form Elements --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--heading-color);
+        }
+        
+        select, input[type="date"], input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 16px;
+            font-family: 'Poppins', 'Lohit Bengali', sans-serif;
+            transition: border-color 0.3s, box-shadow 0.3s, background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(51, 150, 211, 0.2);
+        }
+
+        select[multiple] {
+            height: 120px;
+        }
+
+        .edit-form-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .edit-day-section {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background-color: var(--section-today);
+        }
+
+        .subject-list-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .subject-tag {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .subject-tag.science {
+            background-color: var(--science-color);
+            color: white;
+        }
+        .subject-tag.general {
+            background-color: var(--general-color);
+            color: white;
+        }
+
+        .subject-tag:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+
+
+        /* --- Daily Routine Section --- */
+        .date-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        
+        #current-date {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+            text-align: center;
+        }
+        
+        .current-subject {
+            background: linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .current-subject h3 {
+            color: var(--heading-color);
+        }
+        
+        .time-slots {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .subject-card {
+            background-color: var(--card-background);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .subject-card.science {
+            border-left: 5px solid var(--science-color);
+            background-color: rgba(13, 71, 161, 0.2); /* Darkened science color */
+        }
+        
+        .subject-card.general {
+            border-left: 5px solid var(--general-color);
+            background-color: rgba(76, 175, 80, 0.2); /* Darkened general color */
+        }
+
+        body.shondha-theme .subject-card.science {
+            background-color: rgba(144, 202, 249, 0.2);
+            color: var(--text-color);
+        }
+        body.shondha-theme .subject-card.general {
+            background-color: rgba(165, 214, 167, 0.2);
+            color: var(--text-color);
+        }
+        body.shondha-theme .subject-card h4, body.shondha-theme .subject-card .time-text, body.shondha-theme .subject-card .note-text {
+            color: var(--text-color);
+        }
+        
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+        }
+
+        .subject-card h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--heading-color);
+        }
+
+        .subject-card .time-note-container {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .subject-card .time-text {
+            color: var(--time-color);
+            font-weight: 600;
+        }
+        
+        .subject-card .note-text {
+            color: var(--note-color);
+            font-weight: 400;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        .editable-form {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .editable-form.active {
+            display: block;
+        }
+
+        /* --- Custom Alert/Message Box --- */
+        .custom-alert {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--card-background);
+            color: var(--text-color);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 1001;
+            animation: slideInUp 0.5s ease-out;
+            max-width: 300px;
+        }
+        .custom-alert.success {
+            border-left: 4px solid var(--success-color);
+        }
+        .custom-alert.error {
+            border-left: 4px solid var(--accent-color);
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .custom-alert-close {
+            float: right;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            margin-left: 10px;
+        }
+
+        /* --- Motivation & Assistant Section --- */
+        .motivation-card {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(51, 150, 211, 0.3);
+            text-align: center;
+            margin-bottom: 25px;
+            min-height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 500;
+            font-style: italic;
+            transition: all 0.5s ease;
+        }
+
+        .assistant-box {
+            background-color: var(--section-assistant);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            animation: fadeIn 0.8s ease-out;
+            transition: background-color 0.5s ease;
+        }
+
+        .assistant-box p {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.5;
+            color: var(--text-color);
+            transition: color 0.5s ease;
+        }
+        
+        .today-info-card {
+            background-color: var(--section-today);
+        }
+        
+        .weekly-section {
+            background-color: var(--section-weekly);
+        }
+        
+        .daily-section {
+            background-color: var(--section-daily);
+        }
+        
+        .print-section {
+            background-color: var(--section-print);
+        }
+        
+        .settings-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .switch {
+          position: relative;
+          display: inline-block;
+          width: 50px;
+          height: 28px;
+        }
+
+        .switch input {
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+
+        .slider {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #ccc;
+          transition: .4s;
+          border-radius: 28px;
+        }
+
+        .slider:before {
+          position: absolute;
+          content: "";
+          height: 20px;
+          width: 20px;
+          left: 4px;
+          bottom: 4px;
+          background-color: white;
+          transition: .4s;
+          border-radius: 50%;
+        }
+
+        input:checked + .slider {
+          background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+          transform: translateX(22px);
+        }
+        
+        /* --- Print/PDF Section --- */
+        .print-options {
+            display: flex;
+            gap: 15px;
+        }
+        
+        /* Summary Table */
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Lohit Bengali', sans-serif;
+        }
+        .summary-table th, .summary-table td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+        .summary-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+        .summary-table tr:nth-child(even) {
+            background-color: var(--background-color);
+        }
+        body.shondha-theme .summary-table tr:nth-child(even) {
+            background-color: #374151;
+        }
+        
+        /* New print preview styles */
+        .print-preview-container {
+            padding: 20px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px var(--shadow-color);
+            margin-top: 25px;
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+        .print-preview-container.active {
+            display: block;
+        }
+
+        /* --- Print & PDF Styles --- */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            .printable-section, .printable-section * {
+                visibility: visible !important;
+            }
+            .printable-section {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background-color: white !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                color: black !important;
+            }
+
+            .printable-section th, .printable-section td {
+                color: black !important;
+            }
+            
+            .printable-section table {
+                width: 100% !important;
+                border: 1px solid black !important;
+                border-collapse: collapse !important;
+            }
+            .printable-section th, .printable-section td {
+                border: 1px solid black !important;
+                padding: 8px !important;
+                text-align: left !important;
+            }
+            header, .btn, .card-header button, .motivation-card, .date-navigation, #current-subject-info, #today-btn, .hidden, .assistant-box {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .print-header {
+                display: block !important;
+                text-align: center !important;
+                margin-bottom: 20px !important;
+            }
+            .print-table {
+                display: table !important;
+            }
+        }
+
+        /* Mobile View Adjustments */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+            #nav-menu {
+                width: 100%;
+                order: 3;
+                margin-top: 15px;
+                display: none;
+            }
+            #nav-menu.active {
+                display: block;
+            }
+            nav ul {
+                flex-direction: column;
+                gap: 5px;
+            }
+            nav ul li a {
+                width: 100%;
+                justify-content: center;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .settings-btn {
+                order: 2;
+            }
+            .logo {
+                order: 1;
+            }
+            .date-navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .date-navigation .btn {
+                width: 100%;
+            }
+            .print-options {
+                flex-direction: column;
+            }
+            .print-options .btn {
+                width: 100%;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo"><i class="ph-fill ph-book-open-text"></i>স্টাডি রুটিন</div>
+            <nav id="nav-menu">
+                <ul id="nav-links">
+                    <li><a href="#" id="nav-weekly" class="active"><i class="ph ph-calendar"></i>সাপ্তাহিক</a></li>
+                    <li><a href="#" id="nav-daily"><i class="ph ph-list-checks"></i>দৈনিক</a></li>
+                    <li><a href="#" id="nav-print"><i class="ph ph-printer"></i>প্রিন্ট/ডাউনলোড</a></li>
+                </ul>
+            </nav>
+            <button class="settings-btn" id="settings-btn"><i class="ph ph-gear-six"></i></button>
+            <i class="ph ph-list menu-toggle" id="menu-toggle"></i>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- আজকের তারিখ ও সময় সেকশন -->
+        <section class="card today-info-card" id="today-info-card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="ph-fill ph-leaf"></i>আজকের দিন</h2>
+            </div>
+            <div id="today-info">
+                <p>তারিখ: <span id="today-date-display"></span></p>
+                <p>সময়: <span id="today-time-display"></span></p>
+                <p>বার: <span id="today-day-display"></span></p>
+            </div>
+        </section>
+
+        <!-- ব্যক্তিগত সহকারী -->
+        <section class="assistant-box" id="assistant-box">
+            <p id="assistant-message"></p>
+        </section>
+
+        <!-- অনুপ্রেরণা সেকশন -->
+        <section class="motivation-card" id="motivation-section">
+            <p id="motivation-text"></p>
+        </section>
+        
+        <!-- সাপ্তাহিক রুটিন সেকশন -->
+        <section id="weekly-section" class="card printable-section weekly-section">
+            <div class="card-header">
+                <h2 class="card-title"><i class="ph-fill ph-flower"></i>সাপ্তাহিক রুটিন</h2>
+                <button class="btn btn-primary" id="edit-weekly"><i class="ph ph-pencil-simple"></i>এডিট করুন</button>
+            </div>
+            <button class="btn btn-primary" id="summary-btn" style="width: 100%; margin-bottom: 20px;"><i class="ph ph-chart-bar"></i>গত ১০ দিনের সামারি</button>
+            <div class="table-container">
+                <table id="weekly-table">
+                    <thead>
+                        <tr>
+                            <th>বার</th>
+                            <th>কমন বিষয়</th>
+                            <th>প্রধান বিষয়</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- JavaScript দ্বারা পূর্ণ হবে -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- দৈনিক রুটিন সেকশন -->
+        <section id="daily-section" class="card hidden printable-section daily-section">
+             <div class="card-header">
+                <h2 class="card-title"><i class="ph-fill ph-plant"></i>দৈনিক রুটিন</h2>
+                <button class="btn btn-primary" id="edit-daily"><i class="ph ph-pencil-simple"></i>এডিট করুন</button>
+            </div>
+            <div class="date-navigation">
+                <button class="btn btn-primary" id="prev-day"><i class="ph ph-arrow-left"></i>পূর্বের দিন</button>
+                <h3 id="current-date">আজকের তারিখ</h3>
+                <button class="btn btn-primary" id="next-day">পরের দিন<i class="ph ph-arrow-right"></i></button>
+            </div>
+            <button class="btn btn-primary" id="today-btn" style="margin-bottom: 20px; width: 100%;"><i class="ph ph-clock"></i>আজকের দিনে ফিরে আসুন</button>
+            
+            <div id="current-subject-info" class="current-subject" style="background-color: #E0F7FA;">
+                <!-- বর্তমান সাবজেক্ট তথ্য -->
+            </div>
+            
+            <div class="time-slots" id="time-slots-container">
+                <!-- সময় স্লটগুলি -->
+            </div>
+        </section>
+
+        <!-- প্রিন্ট সেকশন -->
+        <section id="print-section" class="card hidden print-section">
+            <div class="card-header">
+                <h2 class="card-title"><i class="ph-fill ph-printer"></i>রুটিন প্রিন্ট করুন</h2>
+            </div>
+            
+            <div class="form-group">
+                <label for="print-range">প্রিন্ট রেঞ্জ নির্বাচন করুন:</label>
+                <select id="print-range">
+                    <option value="weekly">সাপ্তাহিক রুটিন</option>
+                    <option value="daily">আজকের রুটিন</option>
+                    <option value="custom">কাস্টম রেঞ্জ</option>
+                    <option value="summary">গত ১০ দিনের সামারি</option>
+                </select>
+            </div>
+            
+            <div id="custom-range" class="print-options hidden">
+                <div class="form-group">
+                    <label for="start-date">শুরুর তারিখ:</label>
+                    <input type="date" id="start-date">
+                </div>
+                <div class="form-group">
+                    <label for="end-date">শেষ তারিখ:</label>
+                    <input type="date" id="end-date">
+                </div>
+            </div>
+            <div class="print-options">
+                <button class="btn btn-primary" id="print-btn" style="width: 50%;"><i class="ph ph-printer"></i>প্রিন্ট</button>
+                <button class="btn btn-primary" id="download-image-btn" style="width: 50%;"><i class="ph ph-image"></i>ডাউনলোড ইমেজ</button>
+            </div>
+
+            <div id="print-preview" class="card" style="margin-top: 20px; padding: 20px; display: none; background-color: white;">
+                <h3 style="text-align: center; margin-bottom: 20px; color: var(--heading-color);">প্রিন্ট প্রিভিউ</h3>
+                <div id="print-content"></div>
+            </div>
+        </section>
+        
+        <!-- Custom Message Box -->
+        <div id="custom-message-box" class="custom-alert">
+            <span class="custom-alert-close">&times;</span>
+            <p id="message-text"></p>
+        </div>
+
+        <!-- সাপ্তাহিক রুটিন এডিট মোডাল -->
+        <div id="weekly-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>সাপ্তাহিক রুটিন এডিট করুন</h3>
+                    <i class="ph ph-x close"></i>
+                </div>
+                <div id="weekly-edit-form">
+                    <!-- এডিট ফর্ম -->
+                </div>
+                <button class="btn btn-success" id="save-weekly" style="margin-top: 20px;"><i class="ph ph-floppy-disk"></i>সেভ করুন</button>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>সেটিংস</h3>
+                    <i class="ph ph-x close"></i>
+                </div>
+                <div class="form-group">
+                    <label for="user-name">আপনার নাম:</label>
+                    <input type="text" id="user-name" placeholder="এখানে আপনার নাম লিখুন">
+                </div>
+                <div class="form-group">
+                    <label for="theme-selector">থিম নির্বাচন করুন:</label>
+                    <select id="theme-selector">
+                        <option value="default">ডিফল্ট</option>
+                        <option value="akash">আকাশ</option>
+                        <option value="shondha">সন্ধ্যা</option>
+                    </select>
+                </div>
+                <div class="settings-option">
+                    <label for="direct-print-switch" style="margin-bottom: 0;">ডাইরেক্ট প্রিন্ট মোড</label>
+                    <label class="switch">
+                      <input type="checkbox" id="direct-print-switch">
+                      <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Modal -->
+        <div id="summary-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>গত ১০ দিনের সামারি</h3>
+                    <i class="ph ph-x close"></i>
+                </div>
+                <div id="summary-content">
+                    <!-- Summary will be generated here -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Data structures
+            const SCIENCE_SUBJECTS = ["পদার্থবিজ্ঞান", "রসায়ন", "জীববিজ্ঞান", "উচ্চতর গণিত"];
+            const GENERAL_SUBJECTS = ["বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "আইসিটি", "গণিত", "রিভিশন", "সাপ্তাহিক পরীক্ষা", "বিশ্রাম", "অন্যান্য কাজ"];
+            const ALL_SUBJECTS_SORTED = ["বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "আইসিটি", "গণিত", "পদার্থবিজ্ঞান", "রসায়ন", "জীববিজ্ঞান", "উচ্চতর গণিত", "রিভিশন", "সাপ্তাহিক পরীক্ষা", "বিশ্রাম", "অন্যান্য কাজ"];
+
+            let weeklyRoutine = JSON.parse(localStorage.getItem('weeklyRoutine')) || {
+                "শনিবার": { common: ["বাংলা ২য়", "ইংরেজি ২য়"], main: ["পদার্থবিজ্ঞান", "উচ্চতর গণিত"] },
+                "রবিবার": { common: ["বাংলা ১ম", "আইসিটি"], main: ["রসায়ন", "জীববিজ্ঞান"] },
+                "সোমবার": { common: ["গণিত", "রসায়ন"], main: ["পদার্থবিজ্ঞান", "জীববিজ্ঞান"] },
+                "মঙ্গলবার": { common: ["বাংলা ২য়", "ইংরেজি ১ম"], main: ["উচ্চতর গণিত", "পদার্থবিজ্ঞান"] },
+                "বুধবার": { common: ["আইসিটি", "ইংরেজি ১ম"], main: ["রসায়ন", "জীববিজ্ঞান"] },
+                "বৃহস্পতিবার": { common: ["গণিত", "রসায়ন"], main: ["উচ্চতর গণিত", "পদার্থবিজ্ঞান"] },
+                "শুক্রবার": { common: ["ইংরেজি ২য়", "বাংলা ১ম"], main: ["রিভিশন", "সাপ্তাহিক পরীক্ষা"] }
+            };
+
+            let dailyTasks = JSON.parse(localStorage.getItem('dailyTasks')) || {};
+            let settings = JSON.parse(localStorage.getItem('settings')) || { name: "", theme: "default", directPrint: false };
+            let currentDate = new Date();
+            
+            const timeSlots = [
+                { id: "late-night", name: "বহু রাত", engTime: "12:00 AM - 04:00 AM", start: "00:00", end: "04:00" },
+                { id: "dawn", name: "ভোর", engTime: "04:00 AM - 06:00 AM", start: "04:00", end: "06:00" },
+                { id: "morning", name: "সকাল", engTime: "06:00 AM - 12:00 PM", start: "06:00", end: "12:00" },
+                { id: "afternoon", name: "দুপুর", engTime: "12:00 PM - 04:00 PM", start: "12:00", end: "16:00" },
+                { id: "evening", name: "বিকাল", engTime: "04:00 PM - 08:00 PM", start: "16:00", end: "20:00" },
+                { id: "night", name: "রাত", engTime: "08:00 PM - 12:00 AM", start: "20:00", end: "23:59" }
+            ];
+            
+            // Tone.js
+            const piano = new Tone.Sampler({
+                urls: {
+                    C4: "C4.mp3",
+                    "D#4": "Ds4.mp3",
+                    "F#4": "Fs4.mp3",
+                    A4: "A4.mp3",
+                },
+                baseUrl: "https://tonejs.github.io/audio/salamander/",
+            }).toDestination();
+            
+            function playSound(note) {
+                Tone.loaded().then(() => {
+                    piano.triggerAttackRelease(note, "8n");
+                });
+            }
+            
+            // UI Elements
+            const sections = {
+                weekly: document.getElementById('weekly-section'),
+                daily: document.getElementById('daily-section'),
+                print: document.getElementById('print-section')
+            };
+            const optionalSections = {
+                today: document.getElementById('today-info-card'),
+                assistant: document.getElementById('assistant-box'),
+                motivation: document.getElementById('motivation-section')
+            };
+            const navLinks = {
+                weekly: document.getElementById('nav-weekly'),
+                daily: document.getElementById('nav-daily'),
+                print: document.getElementById('nav-print')
+            };
+            const weeklyTable = document.getElementById('weekly-table');
+            const weeklyModal = document.getElementById('weekly-modal');
+            const summaryModal = document.getElementById('summary-modal');
+            const summaryBtn = document.getElementById('summary-btn');
+            const summaryContent = document.getElementById('summary-content');
+            const currentDateElement = document.getElementById('current-date');
+            const currentSubjectInfo = document.getElementById('current-subject-info');
+            const timeSlotsContainer = document.getElementById('time-slots-container');
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinksContainer = document.getElementById('nav-menu');
+            const settingsBtn = document.getElementById('settings-btn');
+            const settingsModal = document.getElementById('settings-modal');
+            const userNameInput = document.getElementById('user-name');
+            const themeSelector = document.getElementById('theme-selector');
+            const directPrintSwitch = document.getElementById('direct-print-switch');
+            const messageBox = document.getElementById('custom-message-box');
+            const messageText = document.getElementById('message-text');
+            const todayDateDisplay = document.getElementById('today-date-display');
+            const todayTimeDisplay = document.getElementById('today-time-display');
+            const todayDayDisplay = document.getElementById('today-day-display');
+            const assistantBox = document.getElementById('assistant-box');
+            const motivationText = document.getElementById('motivation-text');
+            const printPreviewSection = document.getElementById('print-preview');
+            const printContentDiv = document.getElementById('print-content');
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            
+            let isDailyEditMode = false;
+
+            const motivations = [
+                "সাফল্য একদিনে আসে না, কিন্তু প্রতিদিনের অধ্যবসায়েই আসে।",
+                "ভবিষ্যৎ তাদেরই হয় যারা নিজের স্বপ্নের উপর বিশ্বাস রাখে।",
+                "কষ্ট ছাড়া কোনো কিছুই অর্জন হয় না, তাই পরিশ্রম করো।",
+                "আজকের পরিশ্রমই তোমার উজ্জ্বল ভবিষ্যতের চাবিকাঠি।",
+                "পড়াশোনাকে ভয় নয়, বরং ভালোবাসো। এটাই তোমাকে এগিয়ে নিয়ে যাবে।",
+                "প্রতিটি ছোট পদক্ষেপ তোমাকে বড় লক্ষ্যের দিকে নিয়ে যায়।",
+                "অন্ধকারেও নিজেকে খুঁজে নাও, তুমিই তোমার আলো।",
+                "কখনও হাল ছেড়ো না, কারণ তুমি যা পারো, তা হয়তো অন্য কেউ পারে না।",
+                "তোমার সেরা সংস্করণটি হওয়ার জন্য নিজেকে চ্যালেঞ্জ করো।",
+                "সাফল্যের সিঁড়ি পরিশ্রমের ইট দিয়ে গড়া।",
+                "তুমি যদি চাও তোমার জীবন বদলাক, তবে আজই শুরু করো।",
+                "নিজেকে তৈরি করো, কারণ সুযোগ সবসময় তৈরি মানুষের কাছে আসে।",
+                "পরাজয় মানে শেষ নয়, বরং নতুন করে শুরু করার সুযোগ।",
+                "তোমার মেধা তোমার শক্তি, আর পরিশ্রম তোমার হাতিয়ার।",
+                "সাফল্যের পথে কাঁটা থাকেই, সেগুলোকে ফুল মনে করে এগিয়ে যাও।",
+                "লক্ষ্য স্থির থাকলে পথের বাধা তুচ্ছ মনে হয়।",
+                "আজকের একটি ছোট্ট কাজ, আগামীকালের বড় সাফল্যের কারণ হতে পারে।",
+                "স্বপ্ন দেখে কাজ করা আর ঘুমিয়ে স্বপ্ন দেখার মধ্যে অনেক পার্থক্য।",
+                "তোমার এইচএসসি রেজাল্টই তোমার প্রথম যুদ্ধের জয়।"
+            ];
+
+            function displayRandomMotivation() {
+                const randomQuote = motivations[Math.floor(Math.random() * motivations.length)];
+                motivationText.textContent = randomQuote;
+            }
+            function updateTodayInfo() {
+                const now = new Date();
+                todayDateDisplay.textContent = now.toLocaleDateString('bn-BD-u-nu-beng', { day: 'numeric', month: 'long', year: 'numeric' });
+                todayTimeDisplay.textContent = now.toLocaleTimeString('bn-BD-u-nu-beng', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+                todayDayDisplay.textContent = now.toLocaleDateString('bn-BD', { weekday: 'long' });
+            }
+
+            function updateAssistantMessage() {
+                const now = new Date();
+                const currentHour = now.getHours();
+                const userName = settings.name || "বন্ধু";
+                let greeting = '';
+
+                if (currentHour >= 4 && currentHour < 12) {
+                    greeting = `শুভ সকাল, ${userName}!`;
+                } else if (currentHour >= 12 && currentHour < 16) {
+                    greeting = `শুভ দুপুর, ${userName}!`;
+                } else if (currentHour >= 16 && currentHour < 20) {
+                    greeting = `শুভ সন্ধ্যা, ${userName}!`;
+                } else {
+                    greeting = `শুভ রাত্রি, ${userName}!`;
+                }
+
+                let message = '';
+                const messages = [
+                    `${greeting} এখন সময় ${now.toLocaleTimeString('bn-BD-u-nu-beng', {hour: 'numeric', minute: '2-digit'})}। আজকের পড়া কি সব শেষ?`,
+                    `তোমার স্বপ্নের লক্ষ্য মনে আছে তো, ${userName}? এগিয়ে যাও, হাল ছেড়ো না!`,
+                    `${userName}, পরীক্ষার আর বেশি দিন বাকি নেই। প্রতিটি মুহূর্তকে কাজে লাগাও।`,
+                    `এই সময়টা তোমার জীবনের সেরা সময়, ${userName}! পড়াশোনায় মন দাও, সাফল্য আসবেই।`,
+                    `${greeting}। মনে রাখবে, কষ্ট ছাড়া কোনো কিছুই অর্জন হয় না, তাই পরিশ্রম করো।`,
+                    `${userName}, তুমি যা হতে চাও, তার জন্য আজই কাজ শুরু করো।`,
+                ];
+
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                assistantBox.querySelector('p').textContent = randomMessage;
+            }
+
+            // Event Listeners
+            menuToggle.addEventListener('click', () => navLinksContainer.classList.toggle('active'));
+            Object.keys(navLinks).forEach(key => {
+                navLinks[key].addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection(key);
+                    playSound("C4");
+                });
+            });
+
+            settingsBtn.addEventListener('click', () => {
+                openSettingsModal();
+                playSound("D#4");
+            });
+            userNameInput.addEventListener('input', saveSettings);
+            themeSelector.addEventListener('change', saveSettings);
+            directPrintSwitch.addEventListener('change', saveSettings);
+
+            document.getElementById('edit-weekly').addEventListener('click', () => {
+                openEditModal('weekly');
+                playSound("F#4");
+            });
+            document.getElementById('edit-daily').addEventListener('click', () => {
+                toggleDailyEdit();
+                playSound("F#4");
+            });
+            document.getElementById('prev-day').addEventListener('click', () => {
+                navigateToPrevDay();
+                playSound("C4");
+            });
+            document.getElementById('next-day').addEventListener('click', () => {
+                navigateToNextDay();
+                playSound("C4");
+            });
+            document.getElementById('today-btn').addEventListener('click', () => {
+                navigateToToday();
+                playSound("D#4");
+            });
+            document.getElementById('print-range').addEventListener('change', () => {
+                toggleCustomRange();
+                updatePrintPreview();
+            });
+            startDateInput.addEventListener('change', updatePrintPreview);
+            endDateInput.addEventListener('change', updatePrintPreview);
+            document.getElementById('print-btn').addEventListener('click', () => {
+                printRoutine();
+                playSound("A4");
+            });
+            document.getElementById('download-image-btn').addEventListener('click', () => {
+                downloadImage();
+                playSound("A4");
+            });
+            document.getElementById('save-weekly').addEventListener('click', () => {
+                saveWeeklyRoutine();
+                playSound("A4");
+            });
+            
+            document.querySelectorAll('.close').forEach(btn => btn.addEventListener('click', closeModal));
+            window.addEventListener('click', (e) => {
+                if (e.target === weeklyModal || e.target === settingsModal || e.target === summaryModal) closeModal();
+            });
+
+            messageBox.querySelector('.custom-alert-close').addEventListener('click', () => {
+                messageBox.style.display = 'none';
+            });
+
+            summaryBtn.addEventListener('click', () => {
+                generateSummary();
+                playSound("F#4");
+            });
+
+            // Initialization
+            applySettings();
+            renderWeeklyTable();
+            showSection('weekly');
+            updateDailyView();
+            updateTodayInfo();
+            updateAssistantMessage();
+            displayRandomMotivation();
+            setInterval(updateCurrentSubject, 1000); 
+            setInterval(updateAssistantMessage, 600000); 
+            setInterval(displayRandomMotivation, 15000);
+            setInterval(updateTodayInfo, 1000);
+
+            // Functions
+            function showMessage(message, type = 'success') {
+                messageText.textContent = message;
+                messageBox.className = `custom-alert ${type}`;
+                messageBox.style.display = 'block';
+                setTimeout(() => {
+                    messageBox.style.display = 'none';
+                }, 5000);
+            }
+
+            function applySettings() {
+                userNameInput.value = settings.name;
+                themeSelector.value = settings.theme;
+                directPrintSwitch.checked = settings.directPrint;
+                if (settings.theme === "default") {
+                    document.body.className = '';
+                } else {
+                    document.body.className = `${settings.theme}-theme`;
+                }
+            }
+
+            function saveSettings() {
+                settings.name = userNameInput.value;
+                settings.theme = themeSelector.value;
+                settings.directPrint = directPrintSwitch.checked;
+                localStorage.setItem('settings', JSON.stringify(settings));
+                applySettings();
+                showMessage('সেটিংস সেভ করা হয়েছে!');
+            }
+
+            function openSettingsModal() {
+                settingsModal.style.display = 'flex';
+            }
+
+            function closeModal() {
+                weeklyModal.style.display = 'none';
+                settingsModal.style.display = 'none';
+                summaryModal.style.display = 'none';
+            }
+
+            function showSection(sectionKey) {
+                Object.values(sections).forEach(sec => sec.classList.add('hidden'));
+                sections[sectionKey].classList.remove('hidden');
+                
+                Object.values(navLinks).forEach(link => link.classList.remove('active'));
+                navLinks[sectionKey].classList.add('active');
+                
+                // Hide optional sections when 'daily' is clicked
+                if (sectionKey === 'daily') {
+                    Object.values(optionalSections).forEach(sec => sec.classList.add('hidden'));
+                } else {
+                    Object.values(optionalSections).forEach(sec => sec.classList.remove('hidden'));
+                }
+
+                if (sectionKey === 'daily') {
+                    isDailyEditMode = false;
+                    document.getElementById('edit-daily').innerHTML = `<i class="ph ph-pencil-simple"></i>এডিট করুন`;
+                    document.getElementById('edit-daily').classList.remove('btn-success');
+                    document.getElementById('edit-daily').classList.add('btn-primary');
+                    updateDailyView();
+                } else if (sectionKey === 'print') {
+                    document.getElementById('custom-range').classList.add('hidden');
+                    updatePrintPreview();
+                }
+                navLinksContainer.classList.remove('active');
+            }
+            
+            function renderWeeklyTable() {
+                const tbody = weeklyTable.querySelector('tbody');
+                tbody.innerHTML = '';
+                const days = ["শনিবার", "রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার"];
+                const today = new Date().toLocaleDateString('bn-BD', { weekday: 'long' });
+                
+                days.forEach(day => {
+                    const routine = weeklyRoutine[day];
+                    const row = document.createElement('tr');
+                    if (day === today) row.classList.add('current-day');
+                    
+                    row.innerHTML = `
+                        <td>${day}</td>
+                        <td>${routine.common.join(', ') || 'N/A'}</td>
+                        <td>${routine.main.join(', ') || 'N/A'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            function updateDailyView() {
+                const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                const dateString = currentDate.toLocaleDateString('bn-BD-u-nu-beng', {
+                    day: 'numeric', month: 'long', year: 'numeric'
+                });
+                currentDateElement.textContent = `${dayName}, ${dateString}`;
+                
+                renderDailyCards(isDailyEditMode);
+                updateCurrentSubject();
+            }
+
+            function renderDailyCards(isEditMode) {
+                const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                const dateKey = currentDate.toISOString().split('T')[0];
+                
+                let renderedCards = '';
+                
+                if (isEditMode) {
+                    renderedCards = dailySubjects.map(subject => {
+                        const isScience = SCIENCE_SUBJECTS.includes(subject);
+                        const tasks = dailyTasks[subject] || [];
+                        const taskForThisDay = tasks.find(task => task.dateKey === dateKey);
+                        
+                        const iconClass = isScience ? 'ph-atom' : 'ph-books';
+
+                        return `
+                            <div class="subject-card ${isScience ? 'science' : 'general'}">
+                                <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span><i class="ph ${iconClass}"></i>${subject}</span>
+                                    <i class="ph ph-x close-card" style="cursor: pointer; font-size: 20px;" data-subject="${subject}"></i>
+                                </h4>
+                                <div class="editable-form active">
+                                    <div class="form-group">
+                                        <label for="${subject}-time">সময় নির্বাচন করুন:</label>
+                                        <select id="${subject}-time">
+                                            <option value="">নির্বাচন করুন</option>
+                                            ${timeSlots.map(slot => `<option value="${slot.id}" ${taskForThisDay && taskForThisDay.timeSlotId === slot.id ? 'selected' : ''}>${slot.name} (${slot.engTime})</option>`).join('')}
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="${subject}-topic">টপিক বা নোট লিখুন:</label>
+                                        <input type="text" id="${subject}-topic" value="${taskForThisDay ? taskForThisDay.topic : ''}">
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    renderedCards = dailySubjects.map(subject => {
+                        const isScience = SCIENCE_SUBJECTS.includes(subject);
+                        const tasks = dailyTasks[subject] || [];
+                        const taskForThisDay = tasks.find(task => task.dateKey === dateKey);
+                        const iconClass = isScience ? 'ph-atom' : 'ph-books';
+
+                        const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                        const timeString = timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : 'সময় নির্ধারণ করা হয়নি';
+                        const topic = taskForThisDay ? taskForThisDay.topic : 'কোনো টপিক নির্ধারণ করা হয়নি।';
+
+                        return `
+                            <div class="subject-card ${isScience ? 'science' : 'general'}">
+                                <h4><i class="ph ${iconClass}"></i>${subject}</h4>
+                                <div class="time-note-container">
+                                    <p class="time-text">সময়: ${timeString}</p>
+                                    <p class="note-text">টপিক: ${topic}</p>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                timeSlotsContainer.innerHTML = renderedCards || `<p style="text-align: center; font-size: 18px; font-weight: 500;">এই দিনের জন্য কোনো বিষয় নির্ধারিত নেই।</p>`;
+
+                if (isEditMode) {
+                    document.querySelectorAll('.close-card').forEach(closeBtn => {
+                        closeBtn.addEventListener('click', (e) => {
+                            const subjectToRemove = e.target.getAttribute('data-subject');
+                            const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                            const dateKey = currentDate.toISOString().split('T')[0];
+
+                            // Remove from dailyTasks
+                            let tasks = dailyTasks[subjectToRemove] || [];
+                            tasks = tasks.filter(task => task.dateKey !== dateKey);
+                            if (tasks.length > 0) {
+                                dailyTasks[subjectToRemove] = tasks;
+                            } else {
+                                delete dailyTasks[subjectToRemove];
+                            }
+                            localStorage.setItem('dailyTasks', JSON.stringify(dailyTasks));
+                            e.target.closest('.subject-card').remove();
+                        });
+                    });
+                }
+            }
+            
+            function toggleDailyEdit() {
+                isDailyEditMode = !isDailyEditMode;
+                const editBtn = document.getElementById('edit-daily');
+                
+                if (isDailyEditMode) {
+                    renderDailyCards(true);
+                    editBtn.innerHTML = `<i class="ph ph-floppy-disk"></i> সেভ করুন`;
+                    editBtn.classList.remove('btn-primary');
+                    editBtn.classList.add('btn-success');
+                } else {
+                    saveDailyRoutine();
+                    renderDailyCards(false);
+                    editBtn.innerHTML = `<i class="ph ph-pencil-simple"></i> এডিট করুন`;
+                    editBtn.classList.remove('btn-success');
+                    editBtn.classList.add('btn-primary');
+                    playSound("C4");
+                    showMessage('দৈনিক রুটিন সেভ করা হয়েছে!');
+                }
+            }
+
+            function getSortedDailyTasks(subjects, date) {
+                const dateKey = date.toISOString().split('T')[0];
+                const sortedTasks = [];
+                
+                subjects.forEach(subject => {
+                    const tasks = dailyTasks[subject] || [];
+                    const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                    if (taskForThisDay) {
+                        sortedTasks.push(taskForThisDay);
+                    }
+                });
+                
+                sortedTasks.sort((a, b) => {
+                    const timeA = a.timeSlotId ? timeSlots.find(s => s.id === a.timeSlotId).start : '23:59';
+                    const timeB = b.timeSlotId ? timeSlots.find(s => s.id === b.timeSlotId).start : '23:59';
+                    return timeA.localeCompare(timeB);
+                });
+                
+                return sortedTasks;
+            }
+
+            function updateCurrentSubject() {
+                const now = new Date();
+                const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                
+                const currentHour = now.getHours();
+                const currentMinute = now.getMinutes();
+                let currentSlot = null;
+                
+                const timeInMinutes = currentHour * 60 + currentMinute;
+                
+                if (timeInMinutes >= 0 && timeInMinutes < 240) {
+                    currentSlot = timeSlots.find(s => s.id === 'late-night');
+                } else if (timeInMinutes >= 240 && timeInMinutes < 360) {
+                    currentSlot = timeSlots.find(s => s.id === 'dawn');
+                } else if (timeInMinutes >= 360 && timeInMinutes < 720) {
+                    currentSlot = timeSlots.find(s => s.id === 'morning');
+                } else if (timeInMinutes >= 720 && timeInMinutes < 960) {
+                    currentSlot = timeSlots.find(s => s.id === 'afternoon');
+                } else if (timeInMinutes >= 960 && timeInMinutes < 1200) {
+                    currentSlot = timeSlots.find(s => s.id === 'evening');
+                } else if (timeInMinutes >= 1200 && timeInMinutes <= 1439) {
+                    currentSlot = timeSlots.find(s => s.id === 'night');
+                }
+                
+                if (currentSlot && now.toDateString() === currentDate.toDateString()) {
+                    const subjectsForDay = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                    const currentTask = subjectsForDay.map(subject => {
+                        const tasks = dailyTasks[subject] || [];
+                        return tasks.find(task => task.dateKey === currentDate.toISOString().split('T')[0] && task.timeSlotId === currentSlot.id);
+                    }).find(task => task);
+
+                    if (currentTask) {
+                        currentSubjectInfo.innerHTML = `
+                            <h3>এখন ${currentSlot.name}</h3>
+                            <p>আপনার এখনকার কাজ: <strong>${currentTask.subject}</strong></p>
+                            ${currentTask.topic ? `<p>টপিক: ${currentTask.topic}</p>` : ''}
+                            <p style="font-weight: 600; color: var(--primary-color);">এই পড়াটি কমপ্লিট করতে হবে।</p>
+                        `;
+                    } else {
+                        currentSubjectInfo.innerHTML = `
+                            <h3>এখন ${currentSlot.name}</h3>
+                            <p>এই সময়ে কোনো কাজ নির্ধারিত নেই।</p>
+                        `;
+                    }
+                } else {
+                    currentSubjectInfo.innerHTML = `<p>এটি একটি ভিন্ন দিনের রুটিন।</p>`;
+                }
+            }
+
+            function navigateToPrevDay() { currentDate.setDate(currentDate.getDate() - 1); updateDailyView(); }
+            function navigateToNextDay() { currentDate.setDate(currentDate.getDate() + 1); updateDailyView(); }
+            function navigateToToday() { currentDate = new Date(); updateDailyView(); }
+
+            function openEditModal(type) {
+                if (type === 'weekly') {
+                    const form = document.getElementById('weekly-edit-form');
+                    form.innerHTML = '';
+                    const days = ["শনিবার", "রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার"];
+                    
+                    let formHtml = '';
+
+                    days.forEach(day => {
+                        const dayData = weeklyRoutine[day];
+                        
+                        formHtml += `
+                            <div class="form-group">
+                                <h4>${day}</h4>
+                                <label>কমন বিষয়:</label>
+                                <select multiple name="${day}-common">
+                                    ${ALL_SUBJECTS_SORTED.map(s => `<option value="${s}" ${dayData.common.includes(s) ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                                <label style="margin-top:10px;">প্রধান বিষয়:</label>
+                                <select multiple name="${day}-main">
+                                    ${ALL_SUBJECTS_SORTED.map(s => `<option value="${s}" ${dayData.main.includes(s) ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                            </div>
+                        `;
+                    });
+
+                    form.innerHTML = formHtml;
+                    weeklyModal.style.display = 'flex';
+                }
+            }
+
+            function saveWeeklyRoutine() {
+                const form = document.getElementById('weekly-edit-form');
+                const days = ["শনিবার", "রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার"];
+                days.forEach(day => {
+                    const commonSelect = form.querySelector(`select[name="${day}-common"]`);
+                    const mainSelect = form.querySelector(`select[name="${day}-main"]`);
+                    weeklyRoutine[day].common = Array.from(commonSelect.selectedOptions).map(opt => opt.value);
+                    weeklyRoutine[day].main = Array.from(mainSelect.selectedOptions).map(opt => opt.value);
+                });
+                localStorage.setItem('weeklyRoutine', JSON.stringify(weeklyRoutine));
+                renderWeeklyTable();
+                closeModal();
+                playSound("A4");
+                showMessage('সাপ্তাহিক রুটিন সেভ করা হয়েছে!');
+            }
+
+            function saveDailyRoutine() {
+                const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                const weeklySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                const dateKey = currentDate.toISOString().split('T')[0];
+                
+                weeklySubjects.forEach(subject => {
+                    const timeSelect = document.getElementById(`${subject}-time`);
+                    const topicInput = document.getElementById(`${subject}-topic`);
+                    const timeSlotId = timeSelect.value;
+                    const topic = topicInput.value;
+
+                    // Remove existing entry for this subject and date
+                    let tasks = dailyTasks[subject] || [];
+                    tasks = tasks.filter(task => task.dateKey !== dateKey);
+                    dailyTasks[subject] = tasks;
+
+                    if (timeSlotId) {
+                        dailyTasks[subject].push({ dateKey, timeSlotId, subject, topic });
+                    }
+                });
+
+                localStorage.setItem('dailyTasks', JSON.stringify(dailyTasks));
+                updateDailyView();
+            }
+            
+            function toggleCustomRange() {
+                document.getElementById('custom-range').classList.toggle('hidden', document.getElementById('print-range').value !== 'custom');
+                updatePrintPreview();
+            }
+
+            function updatePrintPreview() {
+                const range = document.getElementById('print-range').value;
+                let previewHtml = '';
+                printPreviewSection.style.display = 'block';
+
+                const headerHtml = `<div style="text-align: center; margin-bottom: 20px;">
+                    <h1 style="font-size: 24px; color: var(--heading-color);">স্টাডি রুটিন</h1>
+                    <p style="font-size: 14px; color: var(--note-color);">রিপোর্ট তারিখ: ${new Date().toLocaleDateString('bn-BD-u-nu-beng')}</p>
+                </div>`;
+
+                if (range === 'weekly') {
+                    const tableHtml = document.getElementById('weekly-table').outerHTML;
+                    previewHtml = `
+                        ${headerHtml}
+                        <h3 style="text-align: center; font-size: 20px; margin-bottom: 15px; color: var(--primary-color);">সাপ্তাহিক রুটিন</h3>
+                        ${tableHtml}
+                    `;
+                } else if (range === 'daily') {
+                    const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                    const dateString = currentDate.toLocaleDateString('bn-BD-u-nu-beng', {day: 'numeric', month: 'long', year: 'numeric'});
+                    const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                    const tasksForPrint = dailySubjects.map(subject => {
+                        const dateKey = currentDate.toISOString().split('T')[0];
+                        const tasks = dailyTasks[subject] || [];
+                        const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                        const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                        return {
+                            subject,
+                            time: timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : 'সময় নির্ধারণ করা হয়নি',
+                            topic: taskForThisDay ? taskForThisDay.topic : 'কোনো টপিক নির্ধারণ করা হয়নি।'
+                        };
+                    });
+                    const tableRows = tasksForPrint.map(t => `<tr><td style="border: 1px solid #ccc; padding: 8px;">${t.subject}</td><td style="border: 1px solid #ccc; padding: 8px;">${t.time}</td><td style="border: 1px solid #ccc; padding: 8px;">${t.topic}</td></tr>`).join('');
+                    previewHtml = `
+                        ${headerHtml}
+                        <h3 style="text-align: center; font-size: 20px; margin-bottom: 15px; color: var(--primary-color);">${dayName}, ${dateString}</h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ccc; font-size: 14px;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="border: 1px solid #ccc; padding: 8px;">বিষয়</th>
+                                    <th style="border: 1px solid #ccc; padding: 8px;">সময়</th>
+                                    <th style="border: 1px solid #ccc; padding: 8px;">টপিক</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    `;
+                } else if (range === 'custom') {
+                    const startDate = startDateInput.value;
+                    const endDate = endDateInput.value;
+                    if (!startDate || !endDate) {
+                        printContentDiv.innerHTML = `<p style="text-align: center; color: var(--accent-color);">শুরুর এবং শেষের তারিখ নির্বাচন করুন।</p>`;
+                        printPreviewSection.classList.remove('hidden');
+                        return;
+                    }
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    let tempDate = new Date(start);
+                    let customDaysContent = '';
+                    while (tempDate <= end) {
+                        const dayName = tempDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                        const dateString = tempDate.toLocaleDateString('bn-BD-u-nu-beng', {day: 'numeric', month: 'long', year: 'numeric'});
+                        const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                        customDaysContent += `<tr style="font-weight: bold; background-color: #e0e0e0; border-top: 2px solid #aaa;"><td colspan="3">${dayName}, ${dateString}</td></tr>`;
+                        dailySubjects.forEach(subject => {
+                            const dateKey = tempDate.toISOString().split('T')[0];
+                            const tasks = dailyTasks[subject] || [];
+                            const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                            const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                            customDaysContent += `<tr><td style="border: 1px solid #ccc; padding: 8px;">${subject}</td><td style="border: 1px solid #ccc; padding: 8px;">${timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : 'সময় নির্ধারণ করা হয়নি'}</td><td style="border: 1px solid #ccc; padding: 8px;">${taskForThisDay ? taskForThisDay.topic : 'কোনো টপিক নির্ধারণ করা হয়নি।'}</td></tr>`;
+                        });
+                        tempDate.setDate(tempDate.getDate() + 1);
+                    }
+                    previewHtml = `
+                        ${headerHtml}
+                        <h3 style="text-align: center; font-size: 20px; margin-bottom: 15px; color: var(--primary-color);">কাস্টম রেঞ্জ: ${new Date(startDate).toLocaleDateString('bn-BD-u-nu-beng')} - ${new Date(endDate).toLocaleDateString('bn-BD-u-nu-beng')}</h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 1px solid #ccc; font-size: 14px;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="border: 1px solid #ccc; padding: 8px;">বিষয়</th>
+                                    <th style="border: 1px solid #ccc; padding: 8px;">সময়</th>
+                                    <th style="border: 1px solid #ccc; padding: 8px;">টপিক</th>
+                                </tr>
+                            </thead>
+                            <tbody>${customDaysContent}</tbody>
+                        </table>
+                    `;
+                } else if (range === 'summary') {
+                    previewHtml = generateSummaryHtml();
+                }
+
+                printContentDiv.innerHTML = previewHtml;
+                printPreviewSection.style.display = 'block';
+            }
+
+            function printRoutine() {
+                const isDirectPrintEnabled = settings.directPrint;
+
+                if (isDirectPrintEnabled) {
+                    window.print();
+                    return;
+                }
+
+                const range = document.getElementById('print-range').value;
+                let printContent = '';
+
+                if (range === 'weekly') {
+                    printContent = `
+                        <h1 style="text-align: center; color: black;">স্টাডি রুটিন</h1>
+                        <p style="text-align: center; color: black;">প্রিন্ট তারিখ: ${new Date().toLocaleDateString('bn-BD-u-nu-beng')}</p>
+                        <h3 style="text-align: center; color: black;">সাপ্তাহিক রুটিন</h3>
+                        ${document.getElementById('weekly-table').outerHTML}
+                    `;
+                } else if (range === 'daily') {
+                    const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                    const dateString = currentDate.toLocaleDateString('bn-BD-u-nu-beng', {day: 'numeric', month: 'long', year: 'numeric'});
+                    const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                    const tasksForPrint = dailySubjects.map(subject => {
+                        const dateKey = currentDate.toISOString().split('T')[0];
+                        const tasks = dailyTasks[subject] || [];
+                        const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                        const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                        return {
+                            subject,
+                            time: timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : 'সময় নির্ধারণ করা হয়নি',
+                            topic: taskForThisDay ? taskForThisDay.topic : 'কোনো টপিক নির্ধারণ করা হয়নি।'
+                        };
+                    });
+                    const tableRows = tasksForPrint.map(t => `<tr><td>${t.subject}</td><td>${t.time}</td><td>${t.topic}</td></tr>`).join('');
+                    printContent = `
+                        <h1 style="text-align: center; color: black;">স্টাডি রুটিন</h1>
+                        <p style="text-align: center; color: black;">প্রিন্ট তারিখ: ${new Date().toLocaleDateString('bn-BD-u-nu-beng')}</p>
+                        <h3 style="text-align: center; color: black;">${dayName}, ${dateString}</h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 1px solid black;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="border: 1px solid black; padding: 8px;">বিষয়</th>
+                                    <th style="border: 1px solid black; padding: 8px;">সময়</th>
+                                    <th style="border: 1px solid black; padding: 8px;">টপিক</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    `;
+                } else if (range === 'custom') {
+                    const startDate = startDateInput.value;
+                    const endDate = endDateInput.value;
+                    if (!startDate || !endDate) { showMessage("শুরুর এবং শেষের তারিখ নির্বাচন করুন।", "error"); return; }
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    let tempDate = new Date(start);
+                    let customDaysContent = '';
+                    while (tempDate <= end) {
+                        const dayName = tempDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                        const dateString = tempDate.toLocaleDateString('bn-BD-u-nu-beng', {day: 'numeric', month: 'long', year: 'numeric'});
+                        const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                        customDaysContent += `<tr style="font-weight: bold; background-color: #e0e0e0;"><td colspan="3">${dayName}, ${dateString}</td></tr>`;
+                        dailySubjects.forEach(subject => {
+                            const dateKey = tempDate.toISOString().split('T')[0];
+                            const tasks = dailyTasks[subject] || [];
+                            const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                            const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                            customDaysContent += `<tr><td>${subject}</td><td>${timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : ''}</td><td>${taskForThisDay ? taskForThisDay.topic : ''}</td></tr>`;
+                        });
+                        tempDate.setDate(tempDate.getDate() + 1);
+                    }
+                    printContent = `
+                        <h1 style="text-align: center; color: black;">স্টাডি রুটিন</h1>
+                        <p style="text-align: center; color: black;">প্রিন্ট তারিখ: ${new Date().toLocaleDateString('bn-BD-u-nu-beng')}</p>
+                        <h3 style="text-align: center; color: black;">কাস্টম রেঞ্জ: ${new Date(startDate).toLocaleDateString('bn-BD-u-nu-beng')} - ${new Date(endDate).toLocaleDateString('bn-BD-u-nu-beng')}</h3>
+                        <table style="width: 100%; border-collapse: collapse; border: 1px solid black;">
+                            <thead>
+                                <tr style="background-color: #f5f5f5;">
+                                    <th style="border: 1px solid black; padding: 8px;">বিষয়</th>
+                                    <th style="border: 1px solid black; padding: 8px;">সময়</th>
+                                    <th style="border: 1px solid black; padding: 8px;">টপিক</th>
+                                </tr>
+                            </thead>
+                            <tbody>${customDaysContent}</tbody>
+                        </table>
+                    `;
+                } else if (range === 'summary') {
+                    printContent = generateSummaryHtmlForPdf();
+                }
+
+                const printWindow = window.open('', '_blank');
+                if (!printWindow) {
+                    showMessage("প্রিন্ট করতে ব্যর্থ, অনুগ্রহ করে পপ-আপ ব্লকার বন্ধ করুন।", "error");
+                    return;
+                }
+                
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>স্টাডি রুটিন</title>
+                        <link rel="preconnect" href="https://fonts.googleapis.com">
+                        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                        <link href="https://fonts.googleapis.com/css2?family=Lohit+Bengali&display=swap" rel="stylesheet">
+                        <style>
+                            body { font-family: 'Lohit Bengali', sans-serif; margin: 20px; color: black; }
+                            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                            th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                            h1, h3, p { text-align: center; }
+                        </style>
+                    </head>
+                    <body>
+                        <div style="margin: 20px;">
+                            ${printContent}
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.focus();
+                
+                setTimeout(() => {
+                    printWindow.print();
+                }, 500);
+            }
+
+
+            async function downloadImage() {
+                const range = document.getElementById('print-range').value;
+                let printContentHtml = '';
+
+                // Create a temporary container to render content for image generation
+                const tempElement = document.createElement('div');
+                tempElement.style.padding = '30px';
+                tempElement.style.fontFamily = "'Lohit Bengali', sans-serif";
+                tempElement.style.backgroundColor = 'white';
+                tempElement.style.border = '1px solid #E5E7EB';
+                tempElement.style.borderRadius = '16px';
+
+                const headerHtml = `<h1 style="text-align: center; margin-bottom: 5px;">স্টাডি রুটিন</h1><p style="text-align: center; margin-bottom: 20px;">ডাউনলোড তারিখ: ${new Date().toLocaleDateString('bn-BD-u-nu-beng')}</p>`;
+                tempElement.innerHTML = headerHtml;
+
+                if (range === 'weekly') {
+                    const tableHtml = document.getElementById('weekly-table').outerHTML;
+                    printContentHtml = `<h3 style="text-align: center;">সাপ্তাহিক রুটিন</h3>${tableHtml}`;
+                } else if (range === 'daily') {
+                    const dayName = currentDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                    const dateString = currentDate.toLocaleDateString('bn-BD-u-nu-beng', {day: 'numeric', month: 'long', year: 'numeric'});
+                    const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                    const tasksForPrint = dailySubjects.map(subject => {
+                        const dateKey = currentDate.toISOString().split('T')[0];
+                        const tasks = dailyTasks[subject] || [];
+                        const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                        const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                        return {
+                            subject,
+                            time: timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : '',
+                            topic: taskForThisDay ? taskForThisDay.topic : ''
+                        };
+                    });
+                    
+                    const tableRows = tasksForPrint.map(t => `<tr><td>${t.subject}</td><td>${t.time}</td><td>${t.topic}</td></tr>`).join('');
+                    printContentHtml = `<h3 style="text-align: center;">${dayName}, ${dateString}</h3><table style="width: 100%; border-collapse: collapse;"><thead><tr><th>বিষয়</th><th>সময়</th><th>টপিক</th></tr></thead><tbody>${tableRows}</tbody></table>`;
+                } else if (range === 'custom') {
+                    const startDate = startDateInput.value;
+                    const endDate = endDateInput.value;
+                    if (!startDate || !endDate) { showMessage("শুরুর এবং শেষের তারিখ নির্বাচন করুন।", "error"); return; }
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    let tempDate = new Date(start);
+                    let customDaysContent = '';
+                    while (tempDate <= end) {
+                        const dayName = tempDate.toLocaleDateString('bn-BD', { weekday: 'long' });
+                        const dateString = tempDate.toLocaleDateString('bn-BD-u-nu-beng', {day: 'numeric', month: 'long', year: 'numeric'});
+                        const dailySubjects = [...weeklyRoutine[dayName].common, ...weeklyRoutine[dayName].main];
+                        customDaysContent += `<tr><td colspan="3" style="font-weight: bold; background-color: #f0f0f0;">${dayName}, ${dateString}</td></tr>`;
+                        dailySubjects.forEach(subject => {
+                            const dateKey = tempDate.toISOString().split('T')[0];
+                            const tasks = dailyTasks[subject] || [];
+                            const taskForThisDay = tasks.find(t => t.dateKey === dateKey);
+                            const timeSlot = taskForThisDay ? timeSlots.find(s => s.id === taskForThisDay.timeSlotId) : null;
+                            customDaysContent += `<tr><td>${subject}</td><td>${timeSlot ? `${timeSlot.name} (${timeSlot.engTime})` : ''}</td><td>${taskForThisDay ? taskForThisDay.topic : ''}</td></tr>`;
+                        });
+                        tempDate.setDate(tempDate.getDate() + 1);
+                    }
+                    printContentHtml = `<h3 style="text-align: center;">কাস্টম রেঞ্জ: ${new Date(startDate).toLocaleDateString('bn-BD-u-nu-beng')} - ${new Date(endDate).toLocaleDateString('bn-BD-u-nu-beng')}</h3><table style="width: 100%; border-collapse: collapse;"><thead><tr><th>বিষয়</th><th>সময়</th><th>টপিক</th></tr></thead><tbody>${customDaysContent}</tbody></table>`;
+                } else if (range === 'summary') {
+                    printContentHtml = generateSummaryHtmlForPdf();
+                }
+
+                tempElement.innerHTML += printContentHtml;
+                document.body.appendChild(tempElement);
+                
+                try {
+                    const canvas = await html2canvas(tempElement, { scale: 3, useCORS: true }); 
+                    const image = canvas.toDataURL("image/png");
+                    
+                    const link = document.createElement('a');
+                    link.href = image;
+                    link.download = `${range}-routine.png`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showMessage('ইমেজ ডাউনলোড হয়েছে!');
+                } catch (error) {
+                    console.error('Error during image generation:', error);
+                    showMessage("ইমেজ তৈরি করতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।", "error");
+                } finally {
+                    if (tempElement) {
+                        document.body.removeChild(tempElement);
+                    }
+                }
+            }
+
+            function generateSummary() {
+                const today = new Date();
+                const summary = {};
+                
+                for (let i = 0; i < 10; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateKey = date.toISOString().split('T')[0];
+                    
+                    for (const subject in dailyTasks) {
+                        const tasksForSubject = dailyTasks[subject] || [];
+                        const taskForThisDay = tasksForSubject.find(t => t.dateKey === dateKey);
+                        
+                        if (taskForThisDay && taskForThisDay.topic) {
+                            if (!summary[subject]) {
+                                summary[subject] = [];
+                            }
+                            summary[subject].push({
+                                date: date.toLocaleDateString('bn-BD-u-nu-beng'),
+                                topic: taskForThisDay.topic
+                            });
+                        }
+                    }
+                }
+
+                let summaryHtml = '';
+                if (Object.keys(summary).length > 0) {
+                    summaryHtml = '<table class="summary-table"><thead><tr><th>বিষয়</th><th>তারিখ</th><th>টপিক</th></tr></thead><tbody>';
+                    for (const subject in summary) {
+                        const subjectItems = summary[subject];
+                        const isScience = SCIENCE_SUBJECTS.includes(subject);
+                        summaryHtml += `<tr style="font-weight: bold; background-color: var(--background-color);"><td colspan="3"><span style="color: ${isScience ? 'var(--science-color)' : 'var(--general-color)'};">🌱</span> ${subject}</td></tr>`;
+                        subjectItems.forEach(item => {
+                            summaryHtml += `<tr><td></td><td>${item.date}</td><td>${item.topic}</td></tr>`;
+                        });
+                    }
+                    summaryHtml += '</tbody></table>';
+                } else {
+                    summaryHtml = '<p style="text-align: center;">গত ১০ দিনে কোনো কাজ সম্পন্ন হয়নি।</p>';
+                }
+
+                summaryContent.innerHTML = summaryHtml;
+                summaryModal.style.display = 'flex';
+            }
+
+            function generateSummaryHtmlForPdf() {
+                const today = new Date();
+                const summary = {};
+                for (let i = 0; i < 10; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateKey = date.toISOString().split('T')[0];
+                    for (const subject in dailyTasks) {
+                        const tasksForSubject = dailyTasks[subject] || [];
+                        const taskForThisDay = tasksForSubject.find(t => t.dateKey === dateKey);
+                        if (taskForThisDay && taskForThisDay.topic) {
+                            if (!summary[subject]) {
+                                summary[subject] = [];
+                            }
+                            summary[subject].push({
+                                date: date.toLocaleDateString('bn-BD-u-nu-beng'),
+                                topic: taskForThisDay.topic
+                            });
+                        }
+                    }
+                }
+
+                let summaryHtml = '';
+                if (Object.keys(summary).length > 0) {
+                    summaryHtml += `<table style="width: 100%; border-collapse: collapse; margin-top: 20px;"><thead><tr><th style="border: 1px solid black; padding: 8px;">বিষয়</th><th style="border: 1px solid black; padding: 8px;">তারিখ</th><th style="border: 1px solid black; padding: 8px;">টপিক</th></tr></thead><tbody>`;
+                    for (const subject in summary) {
+                        const subjectItems = summary[subject];
+                        summaryHtml += `<tr><td colspan="3" style="border: 1px solid black; padding: 8px; font-weight: bold; background-color: #f0f0f0;"> ${subject}</td></tr>`;
+                        subjectItems.forEach(item => {
+                            summaryHtml += `<tr><td style="border: 1px solid black; padding: 8px;"></td><td style="border: 1px solid black; padding: 8px;">${item.date}</td><td style="border: 1px solid black; padding: 8px;">${item.topic}</td></tr>`;
+                        });
+                    }
+                    summaryHtml += `</tbody></table>`;
+                } else {
+                    summaryHtml += '<p style="text-align: center;">গত ১০ দিনে কোনো কাজ সম্পন্ন হয়নি।</p>';
+                }
+                return summaryHtml;
+            }
+        });
+    </script>
+</body>
+</html>
